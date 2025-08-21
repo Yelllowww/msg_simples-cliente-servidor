@@ -1,8 +1,22 @@
 import socket
+import threading
 #SERVIDOR
 
-HOST = 'xxxxxxxx'  
-PORT = 65432        
+HOST = '192.168.15.3'  
+PORT = 65433
+
+def receive(conn):
+  while True:
+    data = conn.recv(1024)
+    if not data:
+      break
+    print(data.decode())
+
+def send(conn):
+  while True:
+    resposta = input()
+    conn.sendall(resposta.encode())
+
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
     s.bind((HOST, PORT))
     s.listen()
@@ -11,42 +25,9 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
     conn, addr = s.accept()
     with conn:
         print(f"Conectado a: {addr}")
-
-        data = conn.recv(1024)
-        print(f"Mensagem recebida do cliente: {data.decode()}")
-
-        resposta = """
-           o
-           |
-         ,'~'.
-        /     
-       |   ____|_
-       |  '___,,_'         .----------------.
-       |  ||(o |o)|       ( KILL ALL HUMANS! )
-       |   -------         ,----------------'
-       |  _____|         -'
-       \  '####,
-        -------
-      /________
-    (  )        |)
-    '_ ' ,------|\         _
-   /_ /  |      |_\        ||
-  /_ /|  |     o| _\      _|| 
- /_ / |  |      |\ _\____//' |
-(  (  |  |      | (_,_,_,____/
- \ _\ |   ------|        
-  \ _\|_________|
-   \ _\ \__\\__
-   |__| |__||__|
-||/__/  |__||__|
-        |__||__|
-        |__||__|
-        /__)/__)
-       /__//__/
-      /__//__/
-     /__//__/.
-   .'    '.   '.
-  (_kOs____)____)    
-"""
-        conn.sendall(resposta.encode())
-        print("Resposta enviada ao cliente.")
+        sender = threading.Thread(target=send, args=(conn,))
+        receiver = threading.Thread(target=receive, args=(conn,))
+        sender.start()
+        receiver.start()
+        receiver.join()
+        sender.join()        
